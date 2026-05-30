@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}— Client Login{% endblock %}
+
+{% block extra_style %}
+.auth-page {
+  min-height: 100vh; display: flex;
+}
+.auth-panel-left {
+  flex: 1 1 420px; background: var(--navy); position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 60px 48px; overflow: hidden;
+}
+.auth-panel-right {
+  flex: 1 1 460px; background: var(--canvas);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 60px 48px;
+}
+.auth-form { max-width: 400px; width: 100%; margin: 0 auto; }
+.auth-tabs { display: flex; gap: 0; margin-bottom: 32px; border-bottom: 1px solid var(--border); }
+.auth-tab {
+  background: none; border: none; cursor: pointer;
+  padding: 10px 20px; font-size: 14px; font-weight: 500; color: var(--tm);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color var(--t-base), border-color var(--t-base);
+}
+.auth-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.auth-form-section { display: none; }
+.auth-form-section.visible { display: block; animation: fadeUp .35s ease both; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; color: rgba(248,244,237,.45); text-decoration: none;
+  transition: color var(--t-base); margin-bottom: 40px;
+}
+.back-link:hover { color: var(--gold-lt); }
+.left-feature { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 22px; }
+.left-feature-icon {
+  width: 36px; height: 36px; border-radius: var(--r-md); flex-shrink: 0;
+  background: rgba(184,146,74,.14); border: 1px solid rgba(184,146,74,.28);
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.error-box {
+  background: var(--danger-pale); border: 1px solid rgba(184,74,74,.25);
+  border-radius: var(--r-md); padding: 11px 14px; margin-bottom: 18px;
+  font-size: 13px; color: var(--danger); display: flex; align-items: center; gap: 8px;
+}
+@media (max-width: 768px) {
+  .auth-panel-left { display: none; }
+  .auth-panel-right { padding: 40px 24px; }
+}
+{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+
+  <!-- Left decorative panel -->
+  <div class="auth-panel-left">
+    <div class="deco-ring" style="width:420px;height:420px;right:-120px;top:-80px;"></div>
+    <div class="deco-ring" style="width:200px;height:200px;left:-60px;bottom:80px;"></div>
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 30% 40%,rgba(184,146,74,.09) 0%,transparent 60%);pointer-events:none;"></div>
+    <div style="position:relative;z-index:1;">
+      <a href="/" class="back-link">← Back to Metro Events</a>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:40px;">
+        <div style="width:34px;height:34px;background:linear-gradient(135deg,var(--gold),var(--gold-lt));border-radius:50%;display:flex;align-items:center;justify-content:center;">✦</div>
+        <span class="disp" style="font-size:20px;font-weight:600;color:#f8f4ed;">Metro Events</span>
+      </div>
+      <h2 class="disp" style="font-size:clamp(28px,3vw,40px);font-weight:600;color:#f8f4ed;line-height:1.15;margin-bottom:14px;">Your Event Journey<br>Starts Here</h2>
+      <p style="font-size:14px;color:rgba(248,244,237,.5);line-height:1.7;margin-bottom:44px;">Access your client portal to track your event, submit inquiries, and communicate with your coordinator.</p>
+
+      <div class="left-feature">
+        <div class="left-feature-icon">📅</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#f8f4ed;margin-bottom:3px;">Event Tracking</div>
+          <div style="font-size:12px;color:rgba(248,244,237,.45);line-height:1.6;">Follow every milestone from inquiry to event day in real-time.</div>
+        </div>
+      </div>
+      <div class="left-feature">
+        <div class="left-feature-icon">📋</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#f8f4ed;margin-bottom:3px;">Proposal Approvals</div>
+          <div style="font-size:12px;color:rgba(248,244,237,.45);line-height:1.6;">Review and approve your event package directly from your dashboard.</div>
+        </div>
+      </div>
+      <div class="left-feature">
+        <div class="left-feature-icon">✉️</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#f8f4ed;margin-bottom:3px;">Direct Communication</div>
+          <div style="font-size:12px;color:rgba(248,244,237,.45);line-height:1.6;">Submit change requests and feedback straight to your coordinator.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-panel-right">
+    <!-- Mobile back link -->
+    <a href="/" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ts);margin-bottom:32px;display:none;" class="mobile-back">← Home</a>
+    <div class="auth-form">
+      <div class="auth-tabs">
+        <button class="auth-tab {% if mode=='login' %}active{% endif %}" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab {% if mode=='register' %}active{% endif %}" onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      {% if error %}
+      <div class="error-box">⚠ {{ error }}</div>
+      {% endif %}
+
+      <!-- LOGIN FORM -->
+      <div class="auth-form-section {% if mode=='login' %}visible{% endif %}" id="tab-login">
+        <h3 class="disp" style="font-size:26px;font-weight:600;color:var(--tp);margin-bottom:6px;">Welcome back</h3>
+        <p style="font-size:14px;color:var(--ts);margin-bottom:28px;">Sign in to your client portal.</p>
+        <form method="POST" action="/auth/login">
+          <div class="field-wrap">
+            <label class="field-label">Email Address</label>
+            <input class="field-input" type="email" name="email" placeholder="you@email.com" required autocomplete="email">
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Password</label>
+            <div style="position:relative;">
+              <input class="field-input" type="password" name="password" id="login-pw" placeholder="••••••••" required autocomplete="current-password" style="padding-right:42px;">
+              <button type="button" onclick="togglePw('login-pw','eye-l')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--tm);font-size:14px;" id="eye-l">👁</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-gold" style="width:100%;justify-content:center;margin-top:8px;">Sign In →</button>
+        </form>
+        <p style="font-size:12px;color:var(--tm);margin-top:20px;text-align:center;">
+          Don't have an account? <button onclick="switchTab('register')" style="background:none;border:none;cursor:pointer;color:var(--gold);font-size:12px;font-weight:600;">Create one</button>
+        </p>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="auth-form-section {% if mode=='register' %}visible{% endif %}" id="tab-register">
+        <h3 class="disp" style="font-size:26px;font-weight:600;color:var(--tp);margin-bottom:6px;">Create your account</h3>
+        <p style="font-size:14px;color:var(--ts);margin-bottom:28px;">Join the Metro Events client portal.</p>
+        <form method="POST" action="/auth/register">
+          <div class="field-wrap">
+            <label class="field-label">Full Name</label>
+            <input class="field-input" type="text" name="name" placeholder="Maria Santos" required autocomplete="name">
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Email Address</label>
+            <input class="field-input" type="email" name="email" placeholder="you@email.com" required autocomplete="email">
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Password</label>
+            <div style="position:relative;">
+              <input class="field-input" type="password" name="password" id="reg-pw" placeholder="Min. 8 characters" required autocomplete="new-password" style="padding-right:42px;">
+              <button type="button" onclick="togglePw('reg-pw','eye-r')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--tm);font-size:14px;" id="eye-r">👁</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-gold" style="width:100%;justify-content:center;margin-top:8px;">Create Account →</button>
+        </form>
+        <p style="font-size:12px;color:var(--tm);margin-top:20px;text-align:center;">
+          Already have an account? <button onclick="switchTab('login')" style="background:none;border:none;cursor:pointer;color:var(--gold);font-size:12px;font-weight:600;">Sign in</button>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((el, i) => {
+    el.classList.toggle('active', (i===0) === (tab==='login'));
+  });
+  document.getElementById('tab-login').classList.toggle('visible', tab==='login');
+  document.getElementById('tab-register').classList.toggle('visible', tab==='register');
+}
+function togglePw(inputId, btnId) {
+  const inp = document.getElementById(inputId);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+{% endblock %}

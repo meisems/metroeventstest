@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metro Events {% block title %}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #faf8f4; --surface: #ffffff; --overlay: #f3efe8;
+      --navy: #161c30; --navy-mid: #1e2640; --navy-lt: #252d4a;
+      --gold: #b8924a; --gold-lt: #d4aa6a; --gold-pale: #f5edd8;
+      --tp: #161c30; --ts: #5a6070; --tm: #9ca3af;
+      --border: #e5dfd2; --border-s: #c9bfa8;
+      --success: #2d7d52; --success-pale: #eaf5ee;
+      --danger: #b84a4a; --danger-pale: #fdf0f0;
+      --warn: #b87a1a; --warn-pale: #fdf4e6;
+      --sh-xs: 0 1px 2px rgba(22,28,48,.04);
+      --sh-sm: 0 2px 8px rgba(22,28,48,.06), 0 1px 2px rgba(22,28,48,.03);
+      --sh-md: 0 4px 16px rgba(22,28,48,.09), 0 2px 4px rgba(22,28,48,.05);
+      --sh-lg: 0 12px 40px rgba(22,28,48,.13), 0 4px 8px rgba(22,28,48,.06);
+      --r-sm: 4px; --r-md: 10px; --r-lg: 16px; --r-xl: 24px; --r-full: 9999px;
+      --t-base: 200ms ease; --t-slow: 360ms ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--canvas); color: var(--tp); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    .disp { font-family: 'Cormorant Garamond', serif; }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font-family: inherit; }
+    input, textarea, select { outline: none; transition: border-color var(--t-base), box-shadow var(--t-base); }
+    input:focus, textarea:focus, select:focus { border-color: var(--gold) !important; box-shadow: 0 0 0 3px rgba(184,146,74,.14); }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--canvas); }
+    ::-webkit-scrollbar-thumb { background: var(--border-s); border-radius: 99px; }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes floatY { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-9px); } }
+    @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+    .fade-up { animation: fadeUp .65s ease both; }
+    .d1 { animation-delay: .1s; } .d2 { animation-delay: .2s; }
+    .d3 { animation-delay: .3s; } .d4 { animation-delay: .4s; }
+
+    /* Shared components */
+    .section-label { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 12px; }
+    .gold-line::after { content: ''; display: block; width: 56px; height: 2px; background: linear-gradient(90deg, var(--gold), var(--gold-lt)); margin-top: 12px; border-radius: 2px; }
+    .card-h { transition: transform var(--t-base), box-shadow var(--t-base); }
+    .card-h:hover { transform: translateY(-4px); box-shadow: var(--sh-lg); }
+    .deco-ring { border: 1.5px solid var(--gold); opacity: .15; border-radius: 50%; position: absolute; pointer-events: none; }
+
+    .btn-gold {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 12px 26px; background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      color: #fff; font-size: 14px; font-weight: 500; letter-spacing: .04em;
+      border: none; border-radius: var(--r-sm); cursor: pointer; transition: transform var(--t-base), box-shadow var(--t-base);
+    }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(184,146,74,.36); }
+    .btn-gold.sm { padding: 8px 18px; font-size: 12px; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 11px 22px; background: transparent;
+      color: var(--ts); font-size: 14px; font-weight: 500;
+      border: 1.5px solid var(--border-s); border-radius: var(--r-sm); cursor: pointer; transition: background var(--t-base);
+    }
+    .btn-ghost:hover { background: var(--overlay); }
+    .btn-ghost.danger { color: var(--danger); border-color: var(--danger); }
+    .btn-ghost.danger:hover { background: var(--danger-pale); }
+
+    .field-label { font-size: 12px; font-weight: 600; color: var(--ts); letter-spacing: .04em; display: block; margin-bottom: 6px; }
+    .field-input {
+      width: 100%; padding: 10px 13px; background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: var(--r-sm);
+      font-size: 14px; color: var(--tp);
+    }
+    .field-wrap { margin-bottom: 16px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: var(--r-full);
+      font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    }
+    .badge-green { background: var(--success-pale); color: var(--success); border: 1px solid rgba(45,125,82,.2); }
+    .badge-gold  { background: var(--gold-pale);    color: var(--gold);    border: 1px solid rgba(184,146,74,.3); }
+    .badge-red   { background: var(--danger-pale);  color: var(--danger);  border: 1px solid rgba(184,74,74,.2); }
+    .badge-grey  { background: var(--overlay);      color: var(--ts);      border: 1px solid var(--border); }
+
+    {% block extra_style %}{% endblock %}
+  </style>
+</head>
+<body>
+{% block body %}{% endblock %}
+<script>{% block scripts %}{% endblock %}</script>
+</body>
+</html>

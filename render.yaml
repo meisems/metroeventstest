@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: metro-events
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --bind 0.0.0.0:$PORT --timeout 120
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: /opt/render/project/src/metro_events.db
+      - key: PYTHON_VERSION
+        value: 3.11.0
+    disk:
+      name: metro-events-db
+      mountPath: /opt/render/project/src
+      sizeGB: 1

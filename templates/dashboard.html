@@ -1,0 +1,575 @@
+{% extends "base.html" %}
+{% block title %}— Client Portal{% endblock %}
+
+{% block extra_style %}
+.dash-layout { display: flex; min-height: 100vh; background: var(--canvas); }
+
+/* Sidebar */
+.dash-sidebar {
+  width: 220px; background: var(--navy); display: flex; flex-direction: column;
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; flex-shrink: 0;
+}
+.sidebar-logo { padding: 22px 20px 18px; border-bottom: 1px solid rgba(184,146,74,.14); }
+.sidebar-user { padding: 16px 18px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.user-avatar {
+  width: 34px; height: 34px; background: linear-gradient(135deg,var(--navy-lt),#3a4568);
+  border-radius: 50%; border: 1.5px solid rgba(184,146,74,.3);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.dash-nav { padding: 14px 12px; flex: 1; }
+.nav-label { font-size: 9px; color: rgba(248,244,237,.25); letter-spacing: .14em; text-transform: uppercase; padding: 0 2px; margin-bottom: 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: var(--r-md);
+  border: 1px solid transparent; cursor: pointer;
+  width: 100%; text-align: left; font-size: 13px; font-weight: 400;
+  color: rgba(248,244,237,.55); background: transparent;
+  transition: all var(--t-base); text-decoration: none;
+}
+.nav-item:hover { background: rgba(255,255,255,.05); }
+.nav-item.active {
+  background: rgba(184,146,74,.18); border-color: rgba(184,146,74,.3);
+  color: var(--gold-lt); font-weight: 600;
+}
+.nav-item .icon { font-size: 15px; opacity: .6; }
+.nav-item.active .icon { opacity: 1; }
+.sidebar-footer { padding: 14px 12px; border-top: 1px solid rgba(255,255,255,.06); }
+.signout-btn {
+  display: flex; align-items: center; gap: 9px; padding: 9px 14px;
+  border-radius: var(--r-md); background: transparent; border: 1px solid transparent;
+  cursor: pointer; width: 100%; color: rgba(248,244,237,.4); font-size: 12px;
+  transition: all var(--t-base); font-family: inherit;
+}
+.signout-btn:hover { background: rgba(184,74,74,.12); color: rgba(220,150,150,.9); }
+
+/* Main content */
+.dash-main { margin-left: 220px; flex: 1; padding: 36px 40px; min-height: 100vh; }
+.dash-inner { max-width: 780px; margin: 0 auto; animation: fadeUp .5s ease both; }
+
+/* Pipeline */
+.pipeline { display: flex; align-items: center; }
+.pipeline-step { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pipeline-dot {
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px;
+  transition: all var(--t-base); background: transparent;
+}
+.pipeline-dot.done { background: var(--gold); border-color: var(--gold); color: #fff; }
+.pipeline-dot.current { background: var(--navy); border-color: var(--gold); }
+.pipeline-dot.current::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+.pipeline-line { height: 2px; flex: 1; background: var(--border); margin: 0 4px 20px; transition: background var(--t-base); }
+.pipeline-line.done { background: var(--gold); }
+.pipeline-label { font-size: 10px; font-weight: 400; color: var(--tm); text-align: center; white-space: nowrap; letter-spacing: .02em; }
+.pipeline-label.active { color: var(--gold); font-weight: 600; }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 24px 28px; box-shadow: var(--sh-sm); margin-bottom: 22px; }
+.card-header { font-size: 11px; color: var(--tm); letter-spacing: .09em; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+.milestone-row { display: flex; align-items: center; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.milestone-row:last-child { border-bottom: none; }
+.ms-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* Proposal box */
+.proposal-box { background: var(--surface); border: 1.5px solid rgba(184,146,74,.3); border-radius: var(--r-xl); padding: 24px 28px; box-shadow: var(--sh-sm); margin-bottom: 22px; }
+.proposal-detail { display: flex; gap: 12px; margin-bottom: 10px; align-items: flex-start; }
+.proposal-key { font-size: 12px; font-weight: 600; color: var(--tm); min-width: 90px; letter-spacing: .02em; }
+.proposal-val { font-size: 13px; color: var(--tp); line-height: 1.5; }
+
+/* Star rating */
+.star-btn { background: none; border: none; cursor: pointer; padding: 4px; font-size: 34px; line-height: 1; transition: transform var(--t-base); }
+.star-btn:hover, .star-btn.active { transform: scale(1.2); }
+
+/* Success state */
+.success-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; text-align: center; animation: fadeUp .5s ease both; }
+.success-circle { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 28px; }
+
+/* Flash alert */
+.flash-alert { padding: 12px 16px; border-radius: var(--r-md); margin-bottom: 22px; display: flex; align-items: center; gap: 9px; font-size: 13px; animation: fadeUp .3s ease both; }
+.flash-success { background: var(--success-pale); border: 1px solid rgba(45,125,82,.25); color: var(--success); }
+.flash-warn    { background: var(--warn-pale);    border: 1px solid rgba(184,122,26,.25); color: var(--warn); }
+
+/* Grid */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* Change type toggles */
+.toggle-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+.toggle-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;
+  background: var(--overlay); border: 1.5px solid var(--border);
+  border-radius: var(--r-sm); cursor: pointer; font-size: 13px; font-weight: 500;
+  color: var(--ts); font-family: inherit; transition: all var(--t-base);
+}
+.toggle-btn.active { background: var(--navy); border-color: var(--navy); color: #f8f4ed; }
+.toggle-btn.active-green  { background: var(--success-pale); border-color: var(--success); color: var(--success); }
+.toggle-btn.active-gold   { background: var(--gold-pale);    border-color: var(--gold);    color: var(--gold); }
+.toggle-btn.active-red    { background: var(--danger-pale);  border-color: var(--danger);  color: var(--danger); }
+
+/* Inbox empty */
+.empty-state { text-align: center; padding: 60px 20px; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .dash-sidebar { display: none; }
+  .dash-main { margin-left: 0; padding: 20px 16px 90px; }
+  .mobile-nav { display: flex !important; }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+.mobile-nav {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding: 10px 0 8px; z-index: 50; justify-content: space-around;
+}
+.mobile-nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; cursor: pointer; padding: 4px 10px; text-decoration: none; }
+.mobile-nav-item span { font-size: 9px; font-weight: 400; color: var(--tm); letter-spacing: .04em; }
+.mobile-nav-item.active span { color: var(--gold); font-weight: 600; }
+{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="dash-sidebar">
+    <div class="sidebar-logo">
+      <div style="display:flex;align-items:center;gap:9px;">
+        <div style="width:30px;height:30px;background:linear-gradient(135deg,var(--gold),var(--gold-lt));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;">✦</div>
+        <span class="disp" style="font-size:18px;font-weight:600;color:#f8f4ed;">Metro Events</span>
+      </div>
+      <div style="font-size:10px;color:rgba(248,244,237,.3);letter-spacing:.1em;text-transform:uppercase;margin-top:6px;">Client Portal</div>
+    </div>
+
+    <div class="sidebar-user">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="user-avatar">
+          <span class="disp" style="font-size:14px;font-weight:600;color:var(--gold-lt);">{{ user['name'][0].upper() }}</span>
+        </div>
+        <div style="overflow:hidden;">
+          <div style="font-size:13px;font-weight:600;color:#f8f4ed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ user['name'] }}</div>
+          <div style="font-size:10px;color:rgba(248,244,237,.38);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ user['email'] }}</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="dash-nav">
+      <div class="nav-label">Navigation</div>
+      <a href="?tab=events"  class="nav-item {% if tab=='events'  %}active{% endif %}"><span class="icon">🏠</span> My Events</a>
+      <a href="?tab=inquire" class="nav-item {% if tab=='inquire' %}active{% endif %}"><span class="icon">📅</span> Inquire</a>
+      <a href="?tab=change"  class="nav-item {% if tab=='change'  %}active{% endif %}"><span class="icon">✏️</span> Request Change</a>
+      <a href="?tab=review"  class="nav-item {% if tab=='review'  %}active{% endif %}"><span class="icon">💬</span> Review</a>
+      <a href="?tab=profile" class="nav-item {% if tab=='profile' %}active{% endif %}"><span class="icon">👤</span> Profile</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="/logout" class="signout-btn">↩ Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="dash-main">
+    <div class="dash-inner">
+
+      {% if flash_msg == 'inquiry_sent' %}
+      <div class="flash-alert flash-success">✓ Inquiry submitted! Your coordinator will be in touch within 24 hours.</div>
+      {% elif flash_msg == 'change_sent' %}
+      <div class="flash-alert flash-warn">✓ Change request logged. Your coordinator will review it promptly.</div>
+      {% elif flash_msg == 'review_sent' %}
+      <div class="flash-alert flash-success">✓ Review submitted. Salamat sa inyong feedback!</div>
+      {% elif flash_msg == 'profile_saved' %}
+      <div class="flash-alert flash-success">✓ Profile updated successfully.</div>
+      {% endif %}
+
+      <!-- ══════════════════ MY EVENTS TAB ══════════════════ -->
+      {% if tab == 'events' %}
+      <h2 class="disp" style="font-size:28px;font-weight:600;color:var(--tp);margin-bottom:4px;">My Events</h2>
+      <p style="font-size:14px;color:var(--ts);margin-bottom:28px;">Track the status of your upcoming event.</p>
+
+      {% if events %}
+      {% set ev = events[0] %}
+
+      <!-- Pipeline -->
+      <div class="card" style="margin-bottom:22px;">
+        <div class="card-header">Event Progress</div>
+        <div style="font-size:17px;font-weight:600;color:var(--tp);margin-bottom:4px;">{{ ev['event_name'] }}</div>
+        <div style="font-size:12px;color:var(--tm);margin-bottom:22px;">{{ ev['event_type'] }} · {{ ev['venue'] }} · {{ ev['event_date'] }}</div>
+        <div class="pipeline">
+          {% set stage = ev['stage'] %}
+          {% set pl = ['Inquiry','Proposal','Planning','Finalizing','Event Day','Done'] %}
+          {% for s in pl %}
+          <div class="pipeline-step">
+            <div class="pipeline-dot {% if loop.index0 < stage %}done{% elif loop.index0 == stage %}current{% endif %}">
+              {% if loop.index0 < stage %}✓{% endif %}
+            </div>
+            <span class="pipeline-label {% if loop.index0 == stage %}active{% endif %}">{{ s }}</span>
+          </div>
+          {% if not loop.last %}
+          <div class="pipeline-line {% if loop.index0 < stage %}done{% endif %}"></div>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Proposal -->
+      {% if ev['proposal_status'] == 'pending' %}
+      <div class="proposal-box">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:18px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;">🔔 Awaiting Your Approval</div>
+            <h4 class="disp" style="font-size:20px;font-weight:600;color:var(--tp);">Wedding Package Proposal v1</h4>
+          </div>
+          <span class="badge badge-gold">Action Required</span>
+        </div>
+        <div style="background:var(--overlay);border:1px solid var(--border);border-radius:var(--r-md);padding:16px 18px;margin-bottom:20px;">
+          <div class="proposal-detail"><span class="proposal-key">Package</span><span class="proposal-val">Grand Celebrations Package (300 pax)</span></div>
+          <div class="proposal-detail"><span class="proposal-key">Inclusions</span><span class="proposal-val">Full coordination, florals, lighting, catering, AV setup, photo booth</span></div>
+          <div class="proposal-detail"><span class="proposal-key">Venue</span><span class="proposal-val">Grand Hyatt Manila — Grand Ballroom</span></div>
+          <div class="proposal-detail"><span class="proposal-key">Quote</span><span class="proposal-val">PHP 980,000 (all-in, VAT-inclusive)</span></div>
+          <div class="proposal-detail"><span class="proposal-key">Valid Until</span><span class="proposal-val">November 30, 2025</span></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <form method="POST" action="/dashboard/approve" style="display:inline;">
+            <input type="hidden" name="action" value="approved">
+            <input type="hidden" name="event_id" value="{{ ev['id'] }}">
+            <button type="submit" class="btn-gold" style="background:var(--success);box-shadow:none;">✓ Approve Proposal</button>
+          </form>
+          <form method="POST" action="/dashboard/approve" style="display:inline;">
+            <input type="hidden" name="action" value="changed">
+            <input type="hidden" name="event_id" value="{{ ev['id'] }}">
+            <button type="submit" class="btn-ghost">↻ Request Changes</button>
+          </form>
+        </div>
+      </div>
+      {% elif ev['proposal_status'] == 'approved' %}
+      <div style="background:var(--success-pale);border:1px solid rgba(45,125,82,.25);border-radius:var(--r-xl);padding:22px 28px;display:flex;align-items:center;gap:14px;margin-bottom:22px;">
+        <div style="width:42px;height:42px;background:var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:18px;">✓</div>
+        <div><div style="font-size:14px;font-weight:600;color:var(--success);">Proposal Approved</div><div style="font-size:12px;color:var(--ts);margin-top:2px;">Your coordinator has been notified and will follow up shortly.</div></div>
+      </div>
+      {% elif ev['proposal_status'] == 'changed' %}
+      <div style="background:var(--warn-pale);border:1px solid rgba(184,122,26,.25);border-radius:var(--r-xl);padding:22px 28px;display:flex;align-items:center;gap:14px;margin-bottom:22px;">
+        <div style="width:42px;height:42px;background:var(--warn);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:16px;">↻</div>
+        <div><div style="font-size:14px;font-weight:600;color:var(--warn);">Change Request Submitted</div><div style="font-size:12px;color:var(--ts);margin-top:2px;">Describe your changes in the Request Change tab so we can update the proposal.</div></div>
+      </div>
+      {% endif %}
+
+      <!-- Milestones -->
+      <div class="card">
+        <div class="card-header">Upcoming Milestones</div>
+        {% for m in milestones %}
+        <div class="milestone-row">
+          <div class="ms-dot" style="background:{% if m['status']=='Pending' %}var(--warn){% elif m['status']=='Event Day' %}var(--gold){% else %}var(--success){% endif %};"></div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;color:var(--tp);">{{ m['title'] }}</div>
+            <div style="font-size:11px;color:var(--tm);margin-top:1px;">{{ m['milestone_date'] }}</div>
+          </div>
+          <span class="badge {% if m['status']=='Pending' %}badge-gold{% elif m['status']=='Event Day' %}badge-gold{% else %}badge-green{% endif %}">{{ m['status'] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% else %}
+      <div class="empty-state">
+        <div style="font-size:48px;margin-bottom:16px;">📋</div>
+        <h3 class="disp" style="font-size:22px;font-weight:600;margin-bottom:8px;">No events yet</h3>
+        <p style="font-size:14px;color:var(--ts);margin-bottom:20px;">Submit an inquiry to start planning your event with us.</p>
+        <a href="?tab=inquire" class="btn-gold">New Inquiry →</a>
+      </div>
+      {% endif %}
+
+      <!-- ══════════════════ INQUIRE TAB ══════════════════ -->
+      {% elif tab == 'inquire' %}
+      <h2 class="disp" style="font-size:28px;font-weight:600;color:var(--tp);margin-bottom:4px;">New Event Inquiry</h2>
+      <p style="font-size:14px;color:var(--ts);margin-bottom:28px;">Planning something new? Share the details and we'll prepare a tailored proposal for you.</p>
+
+      <div class="card">
+        <form method="POST" action="/dashboard/inquire">
+          <div class="grid-2">
+            <div class="field-wrap">
+              <label class="field-label">Event Type</label>
+              <select class="field-input" name="event_type">
+                <option>Wedding</option>
+                <option>Corporate Event</option>
+                <option>Debut</option>
+                <option>Anniversary</option>
+                <option>Birthday Celebration</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field-wrap">
+              <label class="field-label">Preferred Date</label>
+              <input class="field-input" type="date" name="event_date">
+            </div>
+            <div class="field-wrap">
+              <label class="field-label">Preferred Venue</label>
+              <input class="field-input" name="venue" placeholder="e.g. Grand Hyatt Manila">
+            </div>
+            <div class="field-wrap">
+              <label class="field-label">Estimated Guest Count</label>
+              <input class="field-input" name="guests" placeholder="e.g. 200">
+            </div>
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Budget Range</label>
+            <select class="field-input" name="budget">
+              <option value="">Select range</option>
+              <option>Under PHP 200,000</option>
+              <option>PHP 200,000 – 500,000</option>
+              <option>PHP 500,000 – 1,000,000</option>
+              <option>PHP 1,000,000 – 2,000,000</option>
+              <option>PHP 2,000,000+</option>
+            </select>
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Concept Notes &amp; Special Requests</label>
+            <textarea class="field-input" name="notes" rows="5" style="resize:vertical;line-height:1.6;" placeholder="Describe your dream event — theme, mood, special requirements, inspiration boards..."></textarea>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:8px;">
+            <button type="submit" class="btn-gold">Submit Inquiry ✉</button>
+            <button type="reset" class="btn-ghost">Clear Form</button>
+          </div>
+        </form>
+      </div>
+
+      {% if inquiries %}
+      <div class="card">
+        <div class="card-header" style="margin-bottom:16px;">Past Inquiries</div>
+        {% for inq in inquiries %}
+        <div class="milestone-row">
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;color:var(--tp);">{{ inq['event_type'] }} — {{ inq['venue'] or 'Venue TBD' }}</div>
+            <div style="font-size:11px;color:var(--tm);margin-top:2px;">{{ inq['event_date'] or 'Date TBD' }} · {{ inq['budget'] or '—' }}</div>
+          </div>
+          <span class="badge {% if inq['status']=='Approved' %}badge-green{% elif inq['status']=='Pending' %}badge-gold{% else %}badge-grey{% endif %}">{{ inq['status'] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- ══════════════════ CHANGE TAB ══════════════════ -->
+      {% elif tab == 'change' %}
+      <h2 class="disp" style="font-size:28px;font-weight:600;color:var(--tp);margin-bottom:4px;">Request a Change</h2>
+      <p style="font-size:14px;color:var(--ts);margin-bottom:28px;">Need a last-minute adjustment? Log your memo here and your coordinator will handle it promptly.</p>
+
+      <div class="card">
+        <form method="POST" action="/dashboard/change" id="change-form">
+
+          <div style="margin-bottom:22px;">
+            <div class="field-label" style="display:block;margin-bottom:12px;">Change Type</div>
+            <div class="toggle-group" id="type-group">
+              <button type="button" class="toggle-btn active" data-val="Package / Add-on" onclick="setToggle('type-group',this,'type-input')">📦 Package / Add-on</button>
+              <button type="button" class="toggle-btn" data-val="Venue / Date" onclick="setToggle('type-group',this,'type-input')">📍 Venue / Date</button>
+              <button type="button" class="toggle-btn" data-val="Theme / Moodboard" onclick="setToggle('type-group',this,'type-input')">🎨 Theme / Moodboard</button>
+            </div>
+            <input type="hidden" name="change_type" id="type-input" value="Package / Add-on">
+          </div>
+
+          <div style="margin-bottom:22px;">
+            <div class="field-label" style="display:block;margin-bottom:12px;">Urgency Level</div>
+            <div class="toggle-group" id="urg-group">
+              <button type="button" class="toggle-btn active-green active" data-val="Normal" onclick="setUrgency(this,'Normal','urg-input')">🕐 Normal</button>
+              <button type="button" class="toggle-btn" data-val="Urgent" onclick="setUrgency(this,'Urgent','urg-input')">⚠ Urgent</button>
+              <button type="button" class="toggle-btn" data-val="ASAP" onclick="setUrgency(this,'ASAP','urg-input')">⚡ ASAP</button>
+            </div>
+            <input type="hidden" name="urgency" id="urg-input" value="Normal">
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label">Describe Your Change Request</label>
+            <textarea class="field-input" name="description" rows="6" style="resize:vertical;line-height:1.6;" placeholder="Please provide as much detail as possible — what needs to change, why, and any preferences for the new arrangement..." required></textarea>
+          </div>
+
+          <div style="background:var(--warn-pale);border:1px solid rgba(184,122,26,.2);border-radius:var(--r-md);padding:12px 16px;margin-bottom:20px;display:flex;align-items:flex-start;gap:9px;">
+            <span style="color:var(--warn);flex-shrink:0;margin-top:1px;">⚠</span>
+            <p style="font-size:12px;color:var(--ts);line-height:1.6;">Changes flagged as ASAP are escalated immediately to your coordinator and event director. Additional fees may apply for venue or date modifications.</p>
+          </div>
+
+          <div style="display:flex;gap:12px;">
+            <button type="submit" class="btn-gold">Submit Memo ✉</button>
+            <button type="reset" class="btn-ghost">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      {% if changes %}
+      <div class="card">
+        <div class="card-header" style="margin-bottom:16px;">Change Request History</div>
+        {% for cr in changes %}
+        <div class="milestone-row">
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;color:var(--tp);">{{ cr['change_type'] }}</div>
+            <div style="font-size:11px;color:var(--tm);margin-top:2px;">Urgency: {{ cr['urgency'] }} · {{ cr['created_at'][:10] }}</div>
+            <div style="font-size:12px;color:var(--ts);margin-top:4px;line-height:1.5;">{{ cr['description'][:120] }}{% if cr['description']|length > 120 %}…{% endif %}</div>
+          </div>
+          <span class="badge {% if cr['status']=='Open' %}badge-gold{% elif cr['status']=='Resolved' %}badge-green{% else %}badge-grey{% endif %}">{{ cr['status'] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- ══════════════════ REVIEW TAB ══════════════════ -->
+      {% elif tab == 'review' %}
+      <h2 class="disp" style="font-size:28px;font-weight:600;color:var(--tp);margin-bottom:4px;">Leave a Review</h2>
+      <p style="font-size:14px;color:var(--ts);margin-bottom:28px;">How was your experience with Metro Events? Your feedback helps us do better for every client.</p>
+
+      {% if events %}
+      {% set ev = events[0] %}
+      <div class="card" style="margin-bottom:22px;">
+        <div class="card-header">Reviewing</div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:46px;height:46px;background:linear-gradient(135deg,var(--navy),var(--navy-lt));border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;">♥</div>
+          <div>
+            <div style="font-size:16px;font-weight:600;color:var(--tp);">{{ ev['event_name'] }}</div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:4px;">
+              <span style="font-size:12px;color:var(--tm);">📅 {{ ev['event_date'] }}</span>
+              <span style="font-size:12px;color:var(--tm);">📍 {{ ev['venue'] }}</span>
+            </div>
+          </div>
+          <span class="badge badge-green" style="margin-left:auto;">Completed</span>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card">
+        <form method="POST" action="/dashboard/review">
+          <input type="hidden" name="stars" id="star-val" value="0">
+          <div style="text-align:center;margin-bottom:32px;">
+            <div style="font-size:13px;font-weight:500;color:var(--ts);margin-bottom:16px;">Overall Rating</div>
+            <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px;" id="star-row">
+              {% for n in [1,2,3,4,5] %}
+              <button type="button" class="star-btn" data-n="{{ n }}" onclick="setStar({{ n }})" onmouseenter="hoverStar({{ n }})" onmouseleave="hoverStar(0)">☆</button>
+              {% endfor %}
+            </div>
+            <div id="star-label" style="font-size:14px;font-weight:600;color:var(--gold);min-height:20px;"></div>
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Share Your Experience</label>
+            <textarea class="field-input" name="comment" rows="5" style="resize:vertical;line-height:1.6;background:var(--canvas);" placeholder="Tell us about your event day — what exceeded your expectations, what memorable moments stood out..."></textarea>
+          </div>
+          <button type="submit" class="btn-gold">Submit Review ★</button>
+          <p id="star-warn" style="font-size:11px;color:var(--tm);margin-top:10px;display:none;">Please select a star rating before submitting.</p>
+        </form>
+      </div>
+
+      {% if reviews %}
+      <div class="card">
+        <div class="card-header" style="margin-bottom:16px;">Your Reviews</div>
+        {% for rv in reviews %}
+        <div class="milestone-row">
+          <div style="flex:1;">
+            <div style="font-size:14px;color:var(--gold);">{{ '★' * rv['stars'] }}{{ '☆' * (5 - rv['stars']) }}</div>
+            {% if rv['comment'] %}<div style="font-size:13px;color:var(--ts);margin-top:4px;line-height:1.5;">{{ rv['comment'][:100] }}{% if rv['comment']|length > 100 %}…{% endif %}</div>{% endif %}
+            <div style="font-size:11px;color:var(--tm);margin-top:3px;">{{ rv['created_at'][:10] }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- ══════════════════ PROFILE TAB ══════════════════ -->
+      {% elif tab == 'profile' %}
+      <h2 class="disp" style="font-size:28px;font-weight:600;color:var(--tp);margin-bottom:4px;">Profile Settings</h2>
+      <p style="font-size:14px;color:var(--ts);margin-bottom:28px;">Manage your account information and contact details.</p>
+
+      <div class="card" style="display:flex;align-items:center;gap:18px;margin-bottom:20px;">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,var(--navy),var(--navy-lt));border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="disp" style="font-size:24px;font-weight:600;color:var(--gold-lt);">{{ user['name'][0].upper() }}</span>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:600;color:var(--tp);">{{ user['name'] }}</div>
+          <div style="font-size:13px;color:var(--tm);margin-top:2px;">{{ user['email'] }}</div>
+          <div style="margin-top:8px;"><span class="badge badge-green">✓ Verified Client</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;color:var(--tp);letter-spacing:.04em;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);">Personal Information</div>
+        <form method="POST" action="/dashboard/profile">
+          <div class="grid-2">
+            <div class="field-wrap">
+              <label class="field-label">Full Name</label>
+              <input class="field-input" name="name" value="{{ user['name'] }}" placeholder="Maria Santos" required>
+            </div>
+            <div class="field-wrap">
+              <label class="field-label">Email Address</label>
+              <input class="field-input" type="email" value="{{ user['email'] }}" disabled style="opacity:.6;cursor:not-allowed;">
+            </div>
+            <div class="field-wrap">
+              <label class="field-label">Phone Number</label>
+              <input class="field-input" name="phone" value="{{ user['phone'] or '' }}" placeholder="+63 917 000 0000">
+            </div>
+            <div class="field-wrap">
+              <label class="field-label">City / Address</label>
+              <input class="field-input" name="address" value="{{ user['address'] or '' }}" placeholder="BGC, Taguig City">
+            </div>
+          </div>
+          <button type="submit" class="btn-gold">Save Changes ✓</button>
+        </form>
+
+        <div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;color:var(--tp);margin-bottom:16px;">Security</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-ghost" onclick="alert('Password change coming soon.')">Change Password</button>
+            <button class="btn-ghost" onclick="alert('2FA coming soon.')">Enable Two-Factor Auth</button>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </main>
+
+  <!-- ── MOBILE BOTTOM NAV ── -->
+  <nav class="mobile-nav">
+    <a href="?tab=events"  class="mobile-nav-item {% if tab=='events'  %}active{% endif %}"><span style="font-size:19px;">🏠</span><span>Events</span></a>
+    <a href="?tab=inquire" class="mobile-nav-item {% if tab=='inquire' %}active{% endif %}"><span style="font-size:19px;">📅</span><span>Inquire</span></a>
+    <a href="?tab=change"  class="mobile-nav-item {% if tab=='change'  %}active{% endif %}"><span style="font-size:19px;">✏️</span><span>Change</span></a>
+    <a href="?tab=review"  class="mobile-nav-item {% if tab=='review'  %}active{% endif %}"><span style="font-size:19px;">💬</span><span>Review</span></a>
+    <a href="?tab=profile" class="mobile-nav-item {% if tab=='profile' %}active{% endif %}"><span style="font-size:19px;">👤</span><span>Profile</span></a>
+  </nav>
+</div>
+{% endblock %}
+
+{% block scripts %}
+// Change type toggles
+function setToggle(groupId, btn, inputId) {
+  document.querySelectorAll('#' + groupId + ' .toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(inputId).value = btn.dataset.val;
+}
+const urgMap = { Normal: 'active-green', Urgent: 'active-gold', ASAP: 'active-red' };
+function setUrgency(btn, val, inputId) {
+  document.querySelectorAll('#urg-group .toggle-btn').forEach(b => {
+    b.classList.remove('active', 'active-green', 'active-gold', 'active-red');
+  });
+  btn.classList.add('active', urgMap[val]);
+  document.getElementById(inputId).value = val;
+}
+
+// Star rating
+let selectedStar = 0;
+const labels = ['', 'Poor', 'Fair', 'Good', 'Great', 'Exceptional'];
+function renderStars(n) {
+  document.querySelectorAll('.star-btn').forEach((b, i) => {
+    b.textContent = i < n ? '★' : '☆';
+    b.style.color = i < n ? 'var(--gold)' : 'var(--tm)';
+  });
+}
+function setStar(n) {
+  selectedStar = n;
+  document.getElementById('star-val').value = n;
+  document.getElementById('star-label').textContent = labels[n];
+  renderStars(n);
+}
+function hoverStar(n) {
+  renderStars(n || selectedStar);
+  document.getElementById('star-label').textContent = labels[n || selectedStar];
+}
+
+// Validate star before submit
+const reviewForm = document.querySelector('form[action="/dashboard/review"]');
+if (reviewForm) {
+  reviewForm.addEventListener('submit', function(e) {
+    if (selectedStar === 0) {
+      e.preventDefault();
+      document.getElementById('star-warn').style.display = 'block';
+    }
+  });
+}
+{% endblock %}
